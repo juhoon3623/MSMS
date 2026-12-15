@@ -3,44 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>누리길</title>
+  <title>누리길 | 휠체어 통학 경로 안내</title>
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
+  <script src="measurement-storage.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <div class="shell">
     <header class="site-header">
-      <a class="brand" href="#home">누리길</a>
-      <span class="badge">예시</span>
+      <a class="brand" href="#home"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="12" fill="#08775e"/><path d="M8 27q-1-7 10-9t9-9" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/><circle cx="10" cy="9" r="4" fill="#c1ef81"/><circle cx="26" cy="27" r="4" fill="white"/></svg>누리길</a>
+    <nav aria-label="화면 이동">
+      <a href="#home" data-route="home" aria-current="page">홈</a>
+      <a href="#register" data-route="register">등록</a>
+      <a href="#list" data-route="list">목록</a>
+    </nav>
     </header>
     <main>
       <section id="home" aria-label="홈">
-        <p class="journey" tabindex="-1">학교 정문 → 버스정류장</p>
-        <h1>후보 경로</h1>
-        <div class="map" aria-label="학교 정문에서 버스정류장까지의 두 후보 경로">
-          <canvas id="routes" width="800" height="560" aria-hidden="true"></canvas>
-          <span class="map-label" style="--x:13;--y:60">학교 정문</span>
-          <span class="map-label" style="--x:85;--y:42">버스정류장</span>
-          <span class="map-label" style="--x:25;--y:18">경로 A</span>
-          <span class="map-label" style="--x:22.5;--y:85">경로 B</span>
-          <span class="map-label unsurveyed" style="--x:55;--y:85">미조사</span>
-          <div id="markers"></div>
+        <div class="hero">
+          <div class="intro">
+            <h1 tabindex="-1">학교 정문에서 정류장까지,<br><em>휠체어로 가는 길</em></h1>
+            <p>정류장을 선택하고 가는 길에 턱과 좁은 곳이 어디 있는지 확인하세요.</p>
+          </div>
+          <img src="scene.svg" alt="">
         </div>
-        <p class="map-hint">● 측정 지점을 눌러 상세 보기</p>
-        <h2 id="comparison-title">두 경로 비교</h2>
-        <div class="table-frame">
-          <table aria-labelledby="comparison-title">
-            <thead><tr><th scope="col">경로</th><th scope="col">최소 통과 폭</th><th scope="col">최대 턱 높이</th></tr></thead>
-            <tbody id="comparison"></tbody>
-          </table>
+        <div class="picker">
+          <label><span>출발 학교</span><select id="school"></select></label>
+          <span class="arrow" aria-hidden="true">→</span>
+          <label><span>도착 버스정류장</span><select id="stop"></select></label>
+        </div>
+        <div class="buses">
+          <strong>관심 버스 선택</strong><div id="bus-numbers" role="group" aria-label="학교 주변 버스"></div>
+          <a href="https://businfo.daegu.go.kr/" target="_blank" rel="noopener">대구 버스정보 ↗</a>
+        </div>
+        <p class="disclosure"></p>
+        <div class="dashboard">
+          <div class="panel">
+            <div class="heading"><h2>도보 경로</h2></div>
+            <div class="map" aria-label="도보 경로">
+              <div id="surroundings" aria-hidden="true"></div>
+              <canvas id="routes" width="1000" height="600" aria-hidden="true"></canvas>
+              <span class="map-label start">정문</span><span class="map-label end">정류장</span>
+
+              <div id="markers"></div>
+            </div>
+            <p class="map-hint">지도에서 지점을 누르면 측정값과 사진을 볼 수 있어요.</p>
+          </div>
+          <div class="panel">
+            <div class="heading"><h2>가는 길에 확인할 곳</h2></div>
+            <div id="itinerary" aria-live="polite"></div>
+            <a class="add-point" href="#register">＋ 경유 지점 등록</a>
+          </div>
         </div>
       </section>
       <section id="register" hidden>
-        <h1 tabindex="-1">측정값 등록</h1>
+        <h1 tabindex="-1">경유 지점 등록</h1>
+        <p class="journey"></p>
         <form id="measurement-form">
           <label for="point">측정 지점</label>
           <select id="point" name="point"></select>
+          <div id="waypoint-fields">
+            <label for="place">위치 또는 주변 건물</label>
+            <input id="place" maxlength="50" placeholder="예: 약국 앞 횡단보도">
+            <label for="instruction">가는 방법과 주의할 점</label>
+            <input id="instruction" maxlength="150" placeholder="예: 횡단보도를 건넌 뒤 왼쪽에 턱이 있어요">
+            <label for="position">경로에서의 순서</label>
+            <select id="position"></select>
+          </div>
           <label for="width">통과 폭 (cm)</label>
           <input id="width" name="width" type="number" min="0.1" step="any" inputmode="decimal">
           <label for="curb">턱 높이 (cm)</label>
@@ -49,20 +79,18 @@
           <input id="survey-date" name="date" type="date">
           <label for="photo">현장 사진</label>
           <input id="photo" name="photo" type="file" accept="image/*">
-          <p class="note">선택한 지점의 측정값을 수정합니다. 빈 값은 미측정으로 표시되며, 변경 사항은 새로고침 전까지 유지됩니다.</p>
-          <button class="primary" type="submit">저장</button>
+          <p class="note">지도에서 찍은 지점은 순서가 자동으로 정해집니다. 빈 측정값은 미측정으로 표시됩니다. 변경 사항은 이 브라우저에 저장됩니다.</p>
+          <button class="primary" type="submit" disabled>저장</button>
+          <p id="save-status" class="note" role="status"></p>
         </form>
       </section>
       <section id="list" hidden>
         <h1 tabindex="-1">측정 지점 목록</h1>
+        <p class="journey"></p>
+        <p class="no-points" hidden>이 구간에는 확인된 측정 지점이 없습니다.</p>
         <ul id="points" class="points"></ul>
       </section>
     </main>
-    <nav aria-label="화면 이동">
-      <a href="#home" data-route="home" aria-current="page">홈</a>
-      <a href="#register" data-route="register">등록</a>
-      <a href="#list" data-route="list">목록</a>
-    </nav>
   </div>
   <dialog id="details" aria-labelledby="detail-title">
     <header class="detail-header">
@@ -70,12 +98,14 @@
       <form method="dialog"><button>닫기</button></form>
     </header>
     <div class="detail-body">
+      <p id="detail-instruction"></p>
       <div class="photo-frame" id="detail-photo"></div>
       <dl>
         <div><dt>통과 폭</dt><dd id="detail-width"></dd></div>
         <div><dt>턱 높이</dt><dd id="detail-curb"></dd></div>
         <div><dt>조사일</dt><dd id="detail-date"></dd></div>
       </dl>
+      <button class="primary" id="edit">측정값 수정</button>
     </div>
   </dialog>
 </body>
