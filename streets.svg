@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300">
+<defs>
+<pattern id="blocks" width="90" height="75" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+<rect width="90" height="75" fill="#fff"/>
+<rect width="83" height="69" rx="5" fill="#ebece6"/>
+<path fill="#dfe3dd" d="M8 7h25v18H8zm32 0h35v48H57V27H40zM9 33h37v29H9z"/>
+</pattern>
+<g id="trees" fill="#acd7ac"><circle r="6"/><circle cx="14" cy="2" r="5"/><circle cx="26" cy="-2" r="7"/></g>
+</defs>
+<rect width="500" height="300" fill="url(#blocks)"/>
+<path d="M-20 40L140 0l35 34L0 75M225 110h76l35 38-53 43-68-11zM342 248l120-49 60 3v98H393z" fill="#d0eacb"/>
+<path d="M-5 266L94 281 190 255Q280 226 331 267T510 268" fill="none" stroke="#b6dded" stroke-width="25"/>
+<path d="M-10 152l208-22 145-112 81-28M10 -10L194 310M505 95L210 310" stroke="white" stroke-width="13" fill="none"/>
+<use href="#trees" x="33" y="45"/><use href="#trees" x="255" y="145"/><use href="#trees" x="450" y="238"/>
+</svg>
