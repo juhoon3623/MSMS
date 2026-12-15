@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>누리길</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="#home">누리길</a>
+      <span class="badge">예시</span>
+    </header>
+    <main>
+      <section id="home" aria-label="홈">
+        <p class="journey" tabindex="-1">학교 정문 → 버스정류장</p>
+        <h1>후보 경로</h1>
+        <div class="map" aria-label="학교 정문에서 버스정류장까지의 두 후보 경로">
+          <canvas id="routes" width="800" height="560" aria-hidden="true"></canvas>
+          <span class="map-label" style="--x:13;--y:60">학교 정문</span>
+          <span class="map-label" style="--x:85;--y:42">버스정류장</span>
+          <span class="map-label" style="--x:25;--y:18">경로 A</span>
+          <span class="map-label" style="--x:22.5;--y:85">경로 B</span>
+          <span class="map-label unsurveyed" style="--x:55;--y:85">미조사</span>
+          <div id="markers"></div>
+        </div>
+        <p class="map-hint">● 측정 지점을 눌러 상세 보기</p>
+        <h2 id="comparison-title">두 경로 비교</h2>
+        <div class="table-frame">
+          <table aria-labelledby="comparison-title">
+            <thead><tr><th scope="col">경로</th><th scope="col">최소 통과 폭</th><th scope="col">최대 턱 높이</th></tr></thead>
+            <tbody id="comparison"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="register" hidden>
+        <h1 tabindex="-1">측정값 등록</h1>
+        <form id="measurement-form">
+          <label for="point">측정 지점</label>
+          <select id="point" name="point"></select>
+          <label for="width">통과 폭 (cm)</label>
+          <input id="width" name="width" type="number" min="0.1" step="any" inputmode="decimal">
+          <label for="curb">턱 높이 (cm)</label>
+          <input id="curb" name="curb" type="number" min="0" step="any" inputmode="decimal">
+          <label for="survey-date">조사일</label>
+          <input id="survey-date" name="date" type="date">
+          <label for="photo">현장 사진</label>
+          <input id="photo" name="photo" type="file" accept="image/*">
+          <p class="note">선택한 지점의 측정값을 수정합니다. 빈 값은 미측정으로 표시되며, 변경 사항은 새로고침 전까지 유지됩니다.</p>
+          <button class="primary" type="submit">저장</button>
+        </form>
+      </section>
+      <section id="list" hidden>
+        <h1 tabindex="-1">측정 지점 목록</h1>
+        <ul id="points" class="points"></ul>
+      </section>
+    </main>
+    <nav aria-label="화면 이동">
+      <a href="#home" data-route="home" aria-current="page">홈</a>
+      <a href="#register" data-route="register">등록</a>
+      <a href="#list" data-route="list">목록</a>
+    </nav>
+  </div>
+  <dialog id="details" aria-labelledby="detail-title">
+    <header class="detail-header">
+      <h2 id="detail-title"></h2>
+      <form method="dialog"><button>닫기</button></form>
+    </header>
+    <div class="detail-body">
+      <div class="photo-frame" id="detail-photo"></div>
+      <dl>
+        <div><dt>통과 폭</dt><dd id="detail-width"></dd></div>
+        <div><dt>턱 높이</dt><dd id="detail-curb"></dd></div>
+        <div><dt>조사일</dt><dd id="detail-date"></dd></div>
+      </dl>
+    </div>
+  </dialog>
+</body>
+</html>
