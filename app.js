@@ -20,6 +20,7 @@ function showScreen(moveFocus) {
       link.removeAttribute("aria-current");
     }
   }
+  if (activeScreen.id === "home" && guide.open) rememberGuide();
   if (moveFocus) {
     activeScreen.querySelector("[tabindex]").focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -459,6 +460,21 @@ async function initialize() {
   stopSelect.onchange = selectJourney;
   schoolSelect.disabled = false;
   stopSelect.disabled = false;
+}
+
+const guide = document.getElementById("guide");
+function rememberGuide() {
+  try {
+    localStorage.setItem("nurigil.guideSeen", "true");
+  } catch {
+    // The guide remains usable when browser storage is blocked.
+  }
+}
+
+try {
+  guide.open = !localStorage.getItem("nurigil.guideSeen");
+} catch {
+  guide.open = true;
 }
 
 showScreen(false);

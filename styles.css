@@ -224,3 +224,11 @@ canvas { display:block; width:100% }
   nav a { padding-inline:9px }
   .planner, #register, #list, dialog { padding:16px }
 }
+
+#guide { max-width: 480px; margin: 12px 0; color: var(--forest) }
+#guide summary { width: fit-content; padding: 12px 0; cursor: pointer; font-weight: 700 }
+#guide ol { margin: 0; padding-left: 1.4em }
+#guide li + li { margin-top: 6px }
+#guide p { margin: 12px 0 0; font-size: 14px; line-height: 1.5 }
+.intro:has(#guide[open]) img { display: none }
+main > section { scroll-margin-top: 72px }
