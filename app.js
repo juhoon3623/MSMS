@@ -20,7 +20,10 @@ function showScreen(moveFocus) {
       link.removeAttribute("aria-current");
     }
   }
-  if (moveFocus) activeScreen.querySelector("[tabindex]").focus();
+  if (moveFocus) {
+    activeScreen.querySelector("[tabindex]").focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
 }
 
 function formatMeasurement(value) {
@@ -127,6 +130,12 @@ function drawSurroundings() {
   }
 }
 
+document.getElementById("show-route").onclick = () => {
+  const view = document.getElementById("route-view");
+  view.querySelector("h2").focus({ preventScroll: true });
+  view.scrollIntoView({ block: "start" });
+};
+
 function renderMap(school) {
   const map = document.querySelector(".map");
   const canvas = document.getElementById("routes");
@@ -156,13 +165,13 @@ function renderMap(school) {
   ctx.strokeStyle = "white";
   ctx.lineWidth = 14;
   ctx.stroke();
-  ctx.strokeStyle = "#00795b";
+  ctx.strokeStyle = "#176429";
   ctx.lineWidth = 6;
   ctx.stroke();
   for (const i of [0, path.length - 2]) {
     ctx.beginPath();
     ctx.arc(path[i], path[i+1], 8, 0, Math.PI * 2);
-    ctx.fillStyle = "#173d35";
+    ctx.fillStyle = "#163300";
     ctx.fill();
   }
 }
@@ -315,7 +324,11 @@ function renderPoints() {
       markers.append(marker);
     }
     function makeStep() {
-      const button = pointButton(point, title);
+      const button = pointButton(point, point.name);
+      const number = document.createElement("span");
+      number.className = "step-number";
+      number.textContent = point.id;
+      button.prepend(number);
       if (point.instruction) {
         const note = document.createElement("small");
         note.textContent = point.instruction;
